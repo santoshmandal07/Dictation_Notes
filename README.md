@@ -10,6 +10,8 @@ result as text or PDF. Notes are stored locally in SQLite.
 - Spoken punctuation: `full stop`, `comma`, `question mark`, `exclamation
   mark`, `colon`, `semicolon`, `new line`, `new paragraph`, `open/close
   bracket`, `open/close quote`, `dash`, and `slash`.
+- Classroom mode presets (Standard desk, Far / lecture hall, Quiet / soft voice)
+  that tune pause and listening windows for distant or soft speakers.
 - Live partial transcript, sound-level meter, session timer, and pause/resume.
 - Tap any line to flag it for review; review flags survive edits and exports.
 - Sessions grouped by subject, searchable, and editable after recording.
@@ -50,14 +52,15 @@ settings.
 
 ```powershell
 flutter analyze
-dart test test/spoken_punctuation_parser_test.dart test/notes_repository_test.dart
+dart test test/classroom_profile_test.dart test/spoken_punctuation_parser_test.dart test/notes_repository_test.dart
 flutter test
 flutter build apk --debug
 ```
 
-`flutter analyze` is expected to report no issues. The parser and SQLite
-repository tests are pure Dart and also run with `dart test`. `flutter test`
-additionally runs the widget smoke test. Tests cover spoken punctuation,
+`flutter analyze` is expected to report no issues. The classroom profile,
+parser, and SQLite repository tests are pure Dart and also run with `dart test`.
+`flutter test` additionally runs the settings persistence and widget smoke
+tests. Tests cover classroom presets and persistence, spoken punctuation,
 session summaries and counts, line ordering, review flags, replacement, and
 cascade deletion.
 
@@ -73,6 +76,20 @@ Open **Settings → AI cleanup (optional)** and enter:
 Cleanup is only sent when you choose **Clean up with AI** from a transcript
 menu. The prompt instructs the model to fix punctuation, capitalization, and
 paragraph boundaries without adding or removing content.
+
+## Distant classroom audio
+
+`pubspec.yaml` overrides `speech_to_text` with the vendored copy in
+`third_party/speech_to_text`. That copy patches the Android plugin to:
+
+- send `RecognizerIntent.EXTRA_AUDIO_SOURCE` as
+  `MediaRecorder.AudioSource.VOICE_RECOGNITION` instead of the default
+  near-field source, and
+- forward the selected classroom preset's `pauseFor` to the recognizer's
+  complete/possibly-complete silence timers.
+
+The in-app **Classroom mode** chips switch between the presets at any time,
+even mid-session, and the choice is saved with the other settings.
 
 ## Data and privacy
 
@@ -96,7 +113,8 @@ lib/
   services/                SQLite, speech plugin, export, LLM, permissions
   utils/                   spoken punctuation parser
   widgets/                 transcript feed, cards, indicators, empty states
-test/                      parser, repository, and widget tests
+test/                      classroom profile, parser, repository, settings, widget tests
+third_party/speech_to_text/ vendored speech_to_text with the Android audio patch
 ```
 
 ## Troubleshooting

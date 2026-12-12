@@ -64,6 +64,13 @@ dev_dependencies:
   sqflite_common_ffi: ^2.4.7
   test: ^1.26.0
 
+# The vendored copy routes Android audio through AudioSource.VOICE_RECOGNITION
+# and forwards pauseFor to the recognizer's silence timers so distant speech is
+# not cut off. The published 7.5.0 plugin sends neither extra.
+dependency_overrides:
+  speech_to_text:
+    path: third_party/speech_to_text
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
